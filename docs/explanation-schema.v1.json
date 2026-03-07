@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "coach_explanation_v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "headline",
+    "summary",
+    "move",
+    "evaluation",
+    "sections",
+    "keywords",
+    "evidence"
+  ],
+  "properties": {
+    "version": {
+      "const": "coach_explanation_v1"
+    },
+    "headline": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "move": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "side",
+        "bestmove",
+        "bestmoveCn"
+      ],
+      "properties": {
+        "side": {
+          "enum": [
+            "红方",
+            "黑方"
+          ]
+        },
+        "bestmove": {
+          "type": "string"
+        },
+        "bestmoveCn": {
+          "type": "string"
+        },
+        "movedPiece": {
+          "type": "string"
+        },
+        "capture": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "evaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bestScoreText",
+        "scoreGapText"
+      ],
+      "properties": {
+        "bestScoreText": {
+          "type": "string"
+        },
+        "scoreGapText": {
+          "type": "string"
+        },
+        "gapValue": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    "sections": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "purpose",
+        "initiative",
+        "ifNotPlay",
+        "risk",
+        "followUp",
+        "opponentCommon"
+      ],
+      "properties": {
+        "purpose": {
+          "type": "string"
+        },
+        "initiative": {
+          "type": "string"
+        },
+        "ifNotPlay": {
+          "type": "string"
+        },
+        "risk": {
+          "type": "string"
+        },
+        "followUp": {
+          "type": "string"
+        },
+        "opponentCommon": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "title",
+              "detail"
+            ],
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "detail": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "keywords": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 8
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mainLine",
+        "alternativeMove",
+        "replyLine"
+      ],
+      "properties": {
+        "mainLine": {
+          "type": "string"
+        },
+        "alternativeMove": {
+          "type": "string"
+        },
+        "replyLine": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

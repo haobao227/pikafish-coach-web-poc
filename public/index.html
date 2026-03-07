@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Pikafish Coach Web PoC</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">象棋</div>
+      <div>
+        <div class="title">Pikafish Coach Web PoC</div>
+        <div class="subtitle">引擎分析 + AI/规则版讲解（网页体验版）</div>
+      </div>
+    </div>
+    <div class="status">
+      <span id="healthDot" class="dot"></span>
+      <span id="healthText">检查服务中...</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel">
+      <h2>棋盘</h2>
+
+      <div class="boardWrap">
+        <div id="board" class="board" aria-label="Xiangqi board"></div>
+        <div class="boardHint">
+          <div><b>当前状态</b>：已接入 <code>xiangqi.js</code>，前端点选走子会做合法性校验。</div>
+          <div>FEN 采用 <code>xiangqi.js</code> 的格式，也就是 <code>r / b</code> 轮次；服务端会自动转换成 Pikafish 需要的 <code>w / b</code>。</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="row">
+          <button id="btnStart">开局</button>
+          <button id="btnUndo">悔一步</button>
+          <button id="btnApplyBest" disabled>走引擎推荐</button>
+        </div>
+
+        <div class="row">
+          <label class="label">轮到：</label>
+          <span id="turnText" class="pill">-</span>
+          <label class="label" style="margin-left:10px;">当前FEN：</label>
+          <span id="fenShort" class="mono tiny"></span>
+        </div>
+
+        <label class="label">FEN（可粘贴）：</label>
+        <textarea id="fenInput" class="mono" rows="3"></textarea>
+
+        <div class="row">
+          <button id="btnLoadFen">加载FEN</button>
+          <span class="spacer"></span>
+          <label class="label">深度</label>
+          <input id="depthInput" type="number" min="1" max="60" value="16" />
+          <label class="label">MultiPV</label>
+          <input id="multiPvInput" type="number" min="1" max="10" value="3" />
+          <button id="btnAnalyze" class="primary">分析 + 讲解</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>分析</h2>
+
+      <div id="analysisMeta" class="muted tiny"></div>
+
+      <div id="analysisBox" class="analysisBox">
+        <div class="muted">还没有分析结果。点击右侧按钮开始。</div>
+      </div>
+
+      <h2>讲解</h2>
+      <div id="explainBox" class="explainBox mono">
+        <div class="muted">分析后会生成讲解（如果配置了 LLM，会更像人类教练）。</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span class="muted">PoC 目标：验证“Pikafish 输出 + AI 解释”链路可行性。</span>
+  </footer>
+
+  <script src="./vendor/xiangqi.min.js"></script>
+  <script src="./vendor/xiangqi-global.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
+

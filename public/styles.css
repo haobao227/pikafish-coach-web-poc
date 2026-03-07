@@ -1,0 +1,232 @@
+:root{
+  --bg:#0b0c10;
+  --panel:#12141a;
+  --text:#e7eaf0;
+  --muted:#9aa3b2;
+  --line:#2a2e39;
+  --accent:#6ee7ff;
+  --danger:#ff6b6b;
+  --ok:#68ff87;
+  --chip:#1a1d26;
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+  background:var(--bg);
+  color:var(--text);
+}
+
+.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:14px 18px;
+  border-bottom:1px solid var(--line);
+  background:rgba(0,0,0,.2);
+  position:sticky;
+  top:0;
+  backdrop-filter: blur(8px);
+}
+
+.brand{display:flex; gap:12px; align-items:center}
+.logo{
+  width:34px; height:34px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  display:flex; align-items:center; justify-content:center;
+  background:linear-gradient(135deg, rgba(110,231,255,.15), rgba(255,255,255,.05));
+}
+.title{font-weight:700; letter-spacing:.2px}
+.subtitle{font-size:12px; color:var(--muted); margin-top:2px}
+
+.status{display:flex; align-items:center; gap:8px; font-size:13px; color:var(--muted)}
+.dot{width:10px; height:10px; border-radius:50%; background:var(--danger); box-shadow:0 0 18px rgba(255,107,107,.25)}
+.dot.ok{background:var(--ok); box-shadow:0 0 18px rgba(104,255,135,.2)}
+
+.layout{
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  gap:14px;
+  padding:14px;
+}
+
+@media (max-width: 980px){
+  .layout{grid-template-columns:1fr}
+}
+
+.panel{
+  border:1px solid var(--line);
+  background:var(--panel);
+  border-radius:14px;
+  padding:14px;
+}
+
+h2{
+  margin:6px 0 12px;
+  font-size:16px;
+}
+
+.muted{color:var(--muted)}
+.tiny{font-size:12px}
+.mono{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono","Courier New", monospace;}
+.pill{
+  display:inline-flex;
+  align-items:center;
+  border:1px solid var(--line);
+  background:var(--chip);
+  padding:4px 8px;
+  border-radius:999px;
+  font-size:12px;
+}
+
+.boardWrap{display:flex; gap:12px; align-items:flex-start}
+.boardHint{
+  width: 240px;
+  border:1px dashed var(--line);
+  border-radius:12px;
+  padding:10px;
+  font-size:12px;
+  color:var(--muted);
+  line-height:1.4;
+}
+
+.board{
+  display:grid;
+  grid-template-columns: repeat(9, 46px);
+  grid-template-rows: repeat(10, 46px);
+  border:2px solid rgba(231,234,240,.22);
+  border-radius:12px;
+  overflow:hidden;
+  background:
+    radial-gradient(circle at 20% 10%, rgba(110,231,255,.10), transparent 45%),
+    radial-gradient(circle at 90% 70%, rgba(255,255,255,.06), transparent 40%),
+    rgba(0,0,0,.10);
+}
+
+.cell{
+  width:46px; height:46px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border:1px solid rgba(231,234,240,.10);
+  cursor:pointer;
+  user-select:none;
+  position:relative;
+}
+
+.cell.riverTop{ border-bottom:3px solid rgba(231,234,240,.22); }
+.cell.riverBottom{ border-top:3px solid rgba(231,234,240,.22); }
+
+.cell.selected{
+  outline:2px solid var(--accent);
+  outline-offset:-2px;
+  background:rgba(110,231,255,.08);
+}
+.cell.lastFrom,.cell.lastTo{
+  background:rgba(110,231,255,.06);
+}
+
+.piece{
+  width:34px; height:34px;
+  border-radius:999px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:18px;
+  border:1px solid rgba(231,234,240,.22);
+  background:rgba(255,255,255,.04);
+}
+
+.piece.red{ color:#ffb3b3; }
+.piece.black{ color:#c8d0ff; }
+
+.controls{margin-top:12px; display:flex; flex-direction:column; gap:10px}
+.row{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.spacer{flex:1}
+.label{font-size:12px; color:var(--muted)}
+textarea, input{
+  width:100%;
+  border:1px solid var(--line);
+  background:#0d0f15;
+  color:var(--text);
+  border-radius:10px;
+  padding:10px;
+  outline:none;
+}
+input[type=number]{
+  width:90px;
+  padding:8px 10px;
+}
+button{
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.04);
+  color:var(--text);
+  padding:8px 12px;
+  border-radius:10px;
+  cursor:pointer;
+}
+button:hover{border-color:rgba(110,231,255,.35)}
+button:disabled{opacity:.55; cursor:not-allowed}
+button.primary{
+  border-color:rgba(110,231,255,.35);
+  background:rgba(110,231,255,.10);
+}
+
+.analysisBox, .explainBox{
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:12px;
+  background:rgba(0,0,0,.10);
+}
+
+.table{
+  width:100%;
+  border-collapse:collapse;
+}
+.table th, .table td{
+  border-bottom:1px solid rgba(231,234,240,.08);
+  padding:8px 6px;
+  font-size:13px;
+  vertical-align:top;
+}
+.table th{
+  text-align:left;
+  color:var(--muted);
+  font-weight:600;
+}
+.kbd{
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono","Courier New", monospace;
+  border:1px solid rgba(231,234,240,.12);
+  background:rgba(0,0,0,.15);
+  padding:2px 6px;
+  border-radius:8px;
+  font-size:12px;
+}
+
+.footer{
+  padding:14px;
+  color:var(--muted);
+  font-size:12px;
+  text-align:center;
+}
+
+.explainHeader{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px}
+.headline{font-size:18px; font-weight:700; margin-bottom:8px}
+.summary{color:var(--text); line-height:1.65; margin-bottom:10px}
+.metaRow{display:flex; flex-wrap:wrap; gap:10px; margin-bottom:10px}
+.tagRow{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px}
+.tag{display:inline-flex; align-items:center; padding:4px 8px; border-radius:999px; background:rgba(110,231,255,.08); border:1px solid rgba(110,231,255,.2); font-size:12px; color:#bff6ff}
+.sectionCard{border:1px solid rgba(231,234,240,.08); background:rgba(255,255,255,.02); border-radius:12px; padding:10px 12px; margin-top:10px}
+.sectionTitle{font-size:13px; color:#bff6ff; margin-bottom:6px; font-weight:700}
+.sectionBody{line-height:1.7; white-space:pre-wrap}
+.oppItem{display:grid; grid-template-columns:28px 1fr; gap:10px; align-items:flex-start; margin-bottom:10px}
+.oppIndex{width:28px; height:28px; border-radius:999px; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,.04); border:1px solid rgba(231,234,240,.12); font-size:12px}
+.oppTitle{font-weight:700; margin-bottom:4px}
+.oppDetail{line-height:1.65}
+.evidenceBox{margin-top:12px; border-top:1px dashed rgba(231,234,240,.12); padding-top:10px}
+.evidenceBox summary{cursor:pointer; color:var(--muted); font-size:12px}
+.evidenceLine{margin-top:8px; line-height:1.6; white-space:pre-wrap}
+.llmNote{margin-top:10px; line-height:1.6; white-space:pre-wrap}
