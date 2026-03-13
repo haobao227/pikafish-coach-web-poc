@@ -294,6 +294,88 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
+
+function modeLabel(mode) {
+  const map = { attack: '建议进攻', convert: '建议兑现优势', defense: '建议顽强防守', balanced: '均势处理' };
+  return map[mode] || mode || '-';
+}
+
+function phaseLabel(phase) {
+  const map = { opening: '开局', middlegame: '中局', endgame: '残局' };
+  return map[phase] || phase || '-';
+}
+
+function renderStrategyHtml(strategy) {
+  if (!strategy) return '';
+  const pa = strategy.positionAssessment || {};
+  const mt = strategy.moveTier || {};
+  const attack = strategy.attackPlan || {};
+  const defense = strategy.defensePlan || {};
+
+  function renderList(items) {
+    return (items || []).map((item) => `<li>${escapeHtml(item)}</li>`).join('');
+  }
+
+  function renderPieces(items) {
+    return (items || []).map((item) => `
+      <div class="roleItem">
+        <div class="oppTitle">${escapeHtml(item.piece || '')} · ${escapeHtml(item.role || '')}</div>
+        <div class="oppDetail">${escapeHtml(item.task || '')}</div>
+      </div>
+    `).join('');
+  }
+
+  function renderPlan(plan, title) {
+    if (!plan?.enabled) return '';
+    const theme = plan.attackTheme || plan.defenseTheme || {};
+    const keyPieces = plan.keyAttackers || plan.keyDefenders || [];
+    const area = plan.targetArea || plan.mustHold || [];
+    const extra = plan.followUpIdeas || plan.stubbornDefense || [];
+    return `
+      <div class="sectionCard strategyCard">
+        <div class="sectionTitle">${escapeHtml(title)} · ${escapeHtml(plan.planLabel || '')}</div>
+        <div class="sectionBody">${escapeHtml(plan.summary || '')}</div>
+        <div class="metaRow tiny muted strategyMeta">
+          <span>可信度 ${(Number(plan.confidence || 0) * 100).toFixed(0)}%</span>
+          <span>${escapeHtml(plan.urgency || '')}</span>
+          <span>${escapeHtml(theme.label || '')}</span>
+        </div>
+        ${theme.why ? `<div class="tiny muted strategyHint">${escapeHtml(theme.why)}</div>` : ''}
+        <div class="grid2">
+          <div class="miniCard">
+            <div class="miniTitle">主目标 / 核心区域</div>
+            <div class="sectionBody">${escapeHtml(plan.mainGoal || (plan.mainDanger || []).join('；'))}</div>
+            ${area.length ? `<ul class="miniList">${renderList(area)}</ul>` : ''}
+          </div>
+          <div class="miniCard">
+            <div class="miniTitle">行动顺序</div>
+            <ul class="miniList">${renderList(plan.actionOrder || [])}</ul>
+          </div>
+        </div>
+        ${keyPieces.length ? `<div class="miniCard"><div class="miniTitle">关键子力</div>${renderPieces(keyPieces)}</div>` : ''}
+        ${extra.length ? `<div class="miniCard"><div class="miniTitle">后续 / 顽强点</div><ul class="miniList">${renderList(extra)}</ul></div>` : ''}
+        ${(plan.avoid || []).length ? `<div class="miniCard"><div class="miniTitle">别这样下</div><ul class="miniList">${renderList(plan.avoid || [])}</ul></div>` : ''}
+      </div>
+    `;
+  }
+
+  return `
+    <div class="sectionCard strategyTop">
+      <div class="sectionTitle">局面判断</div>
+      <div class="metaRow tiny muted">
+        <span>${escapeHtml(phaseLabel(pa.phase))}</span>
+        <span>${escapeHtml(modeLabel(pa.recommendedMode))}</span>
+        <span>${escapeHtml(pa.advantageBand || '')}</span>
+        <span>可信度 ${(Number(pa.confidence || 0) * 100).toFixed(0)}%</span>
+      </div>
+      <div class="sectionBody">招法等级：<b>${escapeHtml(mt.label || '')}</b>。${escapeHtml(mt.tierReason || '')}</div>
+      ${mt.delta12 != null ? `<div class="tiny muted strategyHint">第 1 与第 2 选择分差：${escapeHtml((mt.delta12 >= 0 ? '+' : '') + Number(mt.delta12).toFixed(2))} 分</div>` : ''}
+    </div>
+    ${renderPlan(attack, '进攻计划')}
+    ${renderPlan(defense, '防守计划')}
+  `;
+}
+
 function renderExplain(explanation) {
   const badge = explanation?.mode === 'llm' ? 'AI版' : '规则版';
   const card = explanation?.card;
@@ -317,6 +399,7 @@ function renderExplain(explanation) {
   const keywordHtml = (card.keywords || []).map((item) => `<span class="tag">${escapeHtml(item)}</span>`).join('');
   const failMark = '（LLM 调用失败';
   const failIdx = typeof explanation?.text === 'string' ? explanation.text.indexOf(failMark) : -1;
+  const strategyHtml = renderStrategyHtml(explanation?.strategy);
   const llmNote = failIdx >= 0
     ? `<div class="tiny muted llmNote">${escapeHtml(explanation.text.slice(failIdx))}</div>`
     : '';
@@ -359,6 +442,7 @@ function renderExplain(explanation) {
       <div class="sectionTitle">对手常见</div>
       <div class="sectionBody">${opponentHtml}</div>
     </div>
+    ${strategyHtml}
     <details class="evidenceBox">
       <summary>查看证据线</summary>
       <div class="tiny muted evidenceLine"><b>主线：</b>${escapeHtml(card.evidence?.mainLine || '')}</div>

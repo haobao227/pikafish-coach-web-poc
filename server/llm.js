@@ -1,6 +1,7 @@
 const {
   EXPLANATION_SCHEMA,
   EXPLANATION_SCHEMA_VERSION,
+  STRATEGY_SCHEMA_VERSION,
   buildExplanationContext,
   renderExplanationText,
 } = require('./explanation');
@@ -196,7 +197,7 @@ function normalizeModelCard(card, fallbackCard) {
   };
 }
 
-function buildCoachPrompt({ card, context }) {
+function buildCoachPrompt({ card, strategy, context }) {
   const facts = [
     `讲解目标：把 ${card.move.bestmoveCn} 解释成更像教棋老师的话。`,
     `我方：${card.move.side}`,
@@ -213,8 +214,13 @@ function buildCoachPrompt({ card, context }) {
     `主线证据: ${card.evidence.mainLine}`,
     `反事实证据: ${card.evidence.alternativeMove}`,
     `对手应对证据: ${card.evidence.replyLine}`,
-    `内部标签: purposeTag=${context.purposeTag}, initiative=${context.initiative}`,
-  ].join('\n');
+    `内部标签: purposeTag=${context.purposeTag}, moveTier=${context.moveTier?.label || ''}, mode=${context.positionAssessment?.recommendedMode || ''}`,
+    `局面阶段: ${strategy?.positionAssessment?.phase || ''}` ,
+    `攻守模式: ${strategy?.positionAssessment?.recommendedMode || ''}`,
+    `招法等级: ${strategy?.moveTier?.label || ''} / ${strategy?.moveTier?.tierReason || ''}`,
+    strategy?.attackPlan?.enabled ? `进攻计划摘要: ${strategy.attackPlan.summary}` : '',
+    strategy?.defensePlan?.enabled ? `防守计划摘要: ${strategy.defensePlan.summary}` : '',
+  ].filter(Boolean).join('\n');
 
   const system = [
     '你是一位“象棋教练讲解器”，负责把引擎推荐走法讲成适合普通用户阅读的固定栏目。',
@@ -238,7 +244,7 @@ function buildCoachPrompt({ card, context }) {
 
 async function explainPosition({ fen, analysis }) {
   const { provider, baseUrl, apiKey, model } = getLlmConfig();
-  const { card: fallbackCard, context } = await buildExplanationContext({ fen, analysis });
+  const { card: fallbackCard, strategy, context } = await buildExplanationContext({ fen, analysis });
   const fallbackText = renderExplanationText(fallbackCard);
 
   if (!baseUrl || !apiKey || !model) {
@@ -246,13 +252,14 @@ async function explainPosition({ fen, analysis }) {
       mode: 'fallback',
       schemaVersion: EXPLANATION_SCHEMA_VERSION,
       card: fallbackCard,
+      strategy,
       text: fallbackText,
     };
   }
 
   const temperature = envNum('LLM_TEMPERATURE', 0.2);
   const timeoutMs = envNum('LLM_TIMEOUT_MS', 15000);
-  const { messages } = buildCoachPrompt({ card: fallbackCard, context });
+  const { messages } = buildCoachPrompt({ card: fallbackCard, strategy, context });
 
   try {
     const rawText = shouldUseGeminiNative({ provider, baseUrl })
@@ -264,6 +271,7 @@ async function explainPosition({ fen, analysis }) {
       mode: 'llm',
       schemaVersion: EXPLANATION_SCHEMA_VERSION,
       card,
+      strategy,
       text: renderExplanationText(card),
       rawText,
     };
@@ -272,6 +280,7 @@ async function explainPosition({ fen, analysis }) {
       mode: 'fallback',
       schemaVersion: EXPLANATION_SCHEMA_VERSION,
       card: fallbackCard,
+      strategy,
       text: `${fallbackText}\n\n（LLM 调用失败，已退回规则草稿：${String(e.message || e)}）`,
     };
   }

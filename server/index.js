@@ -4,7 +4,7 @@ require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 
 const { analyzePosition } = require('./engine');
 const { explainPosition } = require('./llm');
-const { EXPLANATION_SCHEMA, FIELD_RULES } = require('./explanation');
+const { EXPLANATION_SCHEMA, STRATEGY_SCHEMA, FIELD_RULES } = require('./explanation');
 const { annotateAnalysisWithChineseMoves } = require('./utils');
 
 const app = express();
@@ -26,10 +26,21 @@ app.get('/api/explanation_schema', (req, res) => {
     ok: true,
     version: EXPLANATION_SCHEMA.$id,
     schema: EXPLANATION_SCHEMA,
+    strategySchema: STRATEGY_SCHEMA,
     fieldRules: FIELD_RULES,
   });
 });
 
+
+
+app.get('/api/strategy_schema', (req, res) => {
+  res.json({
+    ok: true,
+    version: STRATEGY_SCHEMA.$id,
+    schema: STRATEGY_SCHEMA,
+    fieldRules: FIELD_RULES,
+  });
+});
 
 app.post('/api/analyze', async (req, res) => {
   const fen = req.body?.fen;

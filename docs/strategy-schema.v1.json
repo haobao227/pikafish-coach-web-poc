@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "coach_strategy_v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "positionAssessment",
+    "moveTier",
+    "attackPlan",
+    "defensePlan"
+  ],
+  "properties": {
+    "schema": {
+      "const": "coach_strategy_v1"
+    },
+    "positionAssessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sideToMove",
+        "phase",
+        "advantageBand",
+        "recommendedMode",
+        "confidence"
+      ],
+      "properties": {
+        "sideToMove": {
+          "enum": [
+            "red",
+            "black"
+          ]
+        },
+        "phase": {
+          "enum": [
+            "opening",
+            "middlegame",
+            "endgame"
+          ]
+        },
+        "advantageBand": {
+          "type": "string"
+        },
+        "recommendedMode": {
+          "enum": [
+            "attack",
+            "convert",
+            "defense",
+            "balanced"
+          ]
+        },
+        "confidence": {
+          "type": "number"
+        }
+      }
+    },
+    "moveTier": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "code",
+        "delta12",
+        "tierReason"
+      ],
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string"
+        },
+        "delta12": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "tierReason": {
+          "type": "string"
+        }
+      }
+    },
+    "attackPlan": {
+      "type": "object"
+    },
+    "defensePlan": {
+      "type": "object"
+    }
+  }
+}
